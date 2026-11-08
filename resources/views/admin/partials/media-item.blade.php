@@ -34,8 +34,12 @@
     </div>
 
     @if($isList)
+        <div class="media-item__col media-item__col--id">{{ $media->id }}</div>
         <div class="media-item__col media-item__col--type">{{ strtoupper($media->extension) }}</div>
         <div class="media-item__col media-item__col--size">{{ $media->human_size }}</div>
+        <div class="media-item__col media-item__col--dimensions">
+            {{ ($isImage && $media->dimensions) ? $media->dimensions['width'].'×'.$media->dimensions['height'] : '—' }}
+        </div>
         <div class="media-item__col media-item__col--date">{{ $media->created_at?->format('d/m/Y') }}</div>
         <div class="media-item__col media-item__col--author">{{ optional($media->author)->name ?: '—' }}</div>
         <div class="media-item__col media-item__col--usage">

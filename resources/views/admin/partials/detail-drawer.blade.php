@@ -13,7 +13,6 @@
 
     <div class="media-drawer__body">
         <div id="mediaDetailPreview" class="media-detail-preview"></div>
-        <div class="media-detail-dimensions" id="mediaDetailDimensions"></div>
 
         <dl class="media-detail-meta">
             <div class="media-detail-meta--full">
@@ -21,8 +20,16 @@
                 <dd id="mediaDetailFileName"></dd>
             </div>
             <div>
+                <dt>{{ __('media::media.detail.id') }}</dt>
+                <dd id="mediaDetailId"></dd>
+            </div>
+            <div>
                 <dt>{{ __('media::media.detail.size') }}</dt>
                 <dd id="mediaDetailSize"></dd>
+            </div>
+            <div class="d-none" id="mediaDetailDimensionsRow">
+                <dt>{{ __('media::media.detail.dimensions') }}</dt>
+                <dd id="mediaDetailDimensions"></dd>
             </div>
             <div>
                 <dt>{{ __('media::media.detail.uploaded_by') }}</dt>
@@ -37,15 +44,15 @@
         <form id="mediaDetailForm">
             <div class="media-field">
                 <label>{{ __('media::media.detail.name') }}</label>
-                <input type="text" id="mediaDetailName" name="name">
+                <input type="text" id="mediaDetailName" name="name" placeholder="{{ __('media::media.detail.name_placeholder') }}">
             </div>
             <div class="media-field">
                 <label>{{ __('media::media.detail.alt') }}</label>
-                <input type="text" id="mediaDetailAlt" name="alt">
+                <input type="text" id="mediaDetailAlt" name="alt" placeholder="{{ __('media::media.detail.alt_placeholder') }}">
             </div>
             <div class="media-field">
                 <label>{{ __('media::media.detail.caption') }}</label>
-                <textarea id="mediaDetailCaption" name="caption" rows="2"></textarea>
+                <textarea id="mediaDetailCaption" name="caption" rows="2" placeholder="{{ __('media::media.detail.caption_placeholder') }}"></textarea>
             </div>
             <button type="submit" class="media-btn media-btn--primary">
                 {{ __('media::media.detail.save') }}

@@ -540,10 +540,16 @@
                 $preview.append($('<img>', {src: response.src}));
             }
 
-            $('#mediaDetailDimensions').text(
-                file.dimensions ? (file.dimensions.width + ' × ' + file.dimensions.height + 'px') : ''
-            );
+            if (file.dimensions) {
+                $('#mediaDetailDimensionsRow').removeClass('d-none');
+                $('#mediaDetailDimensions').text(file.dimensions.width + ' × ' + file.dimensions.height + 'px');
+            } else {
+                $('#mediaDetailDimensionsRow').addClass('d-none');
+                $('#mediaDetailDimensions').text('');
+            }
+
             $('#mediaDetailFileName').text(file.file_name || '');
+            $('#mediaDetailId').text(file.id || '');
             $('#mediaDetailSize').text(file.human_size || '');
             $('#mediaDetailAuthor').text((file.author && file.author.name) || '—');
             $('#mediaDetailDate').text(file.created_at || '');
