@@ -45,6 +45,9 @@ class MediaUploader
     /** Ext ảnh raster mà GD/Intervention trên server này chắc chắn decode/encode lại được. */
     protected array $rasterImageExtensions = ['png', 'jpg', 'jpeg', 'gif', 'webp', 'bmp'];
 
+    /** Ext ảnh được phép bỏ qua quét payload; SVG cố ý không nằm trong danh sách này. */
+    protected array $imageExtensions = ['png', 'jpg', 'jpeg', 'gif', 'webp', 'bmp', 'heic', 'heif'];
+
     /**
      * Set the file to be uploaded.
      * @param UploadedFile|string $file
@@ -300,20 +303,31 @@ class MediaUploader
      */
     protected function sanitizeContent(string $ext)
     {
+        $skipImagePayloadScan = config('cms.media.skip_image_payload_scan', false)
+            && in_array($ext, $this->imageExtensions)
+            && Str::startsWith(Str::lower((string) $this->mimeType), 'image/');
+
         if (in_array($ext, $this->rasterImageExtensions)) {
             // cms.media.reencode_on_upload: mặc định TẮT (xem comment trong lib/media/config/media.php
-            // lý do default false). Khi tắt, ảnh vẫn được quét signature như nhánh else bên dưới,
-            // chỉ là không decode/encode lại nên không tốn thêm CPU và không mất metadata thật.
+            // lý do default false). Khi tắt, mặc định vẫn quét signature; cấu hình
+            // cms.media.skip_image_payload_scan có thể bỏ quét cho MIME ảnh đã nhận diện.
             if (config('cms.media.reencode_on_upload')) {
                 $this->reencodeImage();
-            } else {
-                $this->rejectIfContainsPayload();
+            } elseif (!$skipImagePayloadScan) {
+                try {
+                    $this->rejectIfContainsPayload();
+                } catch (SuspiciousContentException $exception) {
+                    // Quét byte thô có thể khớp chuỗi vô hại trong chunk phụ/metadata của ảnh hợp lệ
+                    // (ví dụ <svg trong chunk PNG). Giải mã rồi mã hóa lại để bỏ metadata và payload
+                    // nhúng; nếu ảnh không giải mã được thì reencodeImage() vẫn từ chối file.
+                    $this->reencodeImage();
+                }
             }
         } elseif ($ext === 'svg') {
             $this->sanitizeSvg();
         } elseif ($ext === 'pdf') {
             $this->rejectIfPdfContainsScript();
-        } else {
+        } elseif (!$skipImagePayloadScan) {
             $this->rejectIfContainsPayload();
         }
     }

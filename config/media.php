@@ -66,6 +66,13 @@ return [
      */
     'reencode_on_upload' => env('MEDIA_REENCODE_ON_UPLOAD', false),
 
+    /*
+     * Bỏ quét signature payload trên byte thô với file có phần mở rộng ảnh (trừ SVG),
+     * khi MIME thực tế cũng là image/*. SVG luôn đi qua sanitizeSvg(). Mặc định false.
+     * Bật tùy chọn này sẽ giảm khả năng phát hiện payload/polyglot trong file ảnh không re-encode.
+     */
+    'skip_image_payload_scan' => env('MEDIA_SKIP_IMAGE_PAYLOAD_SCAN', false),
+
     'accept_upload_extension' => [
         'png', 'jpg', 'jpeg', 'gif', 'webp', 'heic', 'heif', 'svg',
         'pdf', 'doc', 'docx', 'xls', 'xlsx', 'key', 'odt', 'ppt', 'pptx', 'pps', 'ppsx',
